@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T08:25:37Z",
+  "timestamp": "2026-12-17T08:26:15Z",
   "provider": "mock",
   "model": "mock-deterministic",
   "methodology": "Deterministic micro-averaged precision, recall, and F1 against a manually labelled 12-case benchmark dataset. Confirmed requirements require category compatibility and verbatim/token-overlap match; evidence grounding checks every quote against the original request; missing information is mapped into canonical deadline, content/responsibility, and acceptance-criteria buckets.",

@@ -590,6 +590,7 @@ def test_question_prioritisation_rules_and_edge_cases() -> None:
 
 
 def test_evaluator_metrics_and_edge_cases() -> None:
+    from typing import Optional
     from app.brief_builder import build_draft_brief
     from app.evaluator import evaluate_benchmark_results, evaluate_single_case
     from app.schemas import AnalyzeResponse, Deliverable, MissingDecision
@@ -597,8 +598,8 @@ def test_evaluator_metrics_and_edge_cases() -> None:
     def _make_response(
         original: str,
         confirmed: list[ConfirmedRequirement],
-        missing: list[MissingDecision] | None = None,
-        deliverables: list[Deliverable] | None = None,
+        missing: Optional[list[MissingDecision]] = None,
+        deliverables: Optional[list[Deliverable]] = None,
     ) -> AnalyzeResponse:
         analysis = AIAnalysisResult(
             project_overview="Overview",
