@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import time
 from abc import ABC, abstractmethod
 from typing import Optional
 
@@ -33,6 +34,8 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_TIMEOUT_SECONDS = 30.0
+_TRANSIENT_API_STATUS_CODES = frozenset({429, 500, 503, 504})
+_RETRY_BACKOFF_SECONDS = (1.0, 2.0)
 
 
 class AIServiceError(Exception):
@@ -96,28 +99,49 @@ class GeminiAnalysisProvider(AnalysisProvider):
     def name(self) -> str:
         return "gemini"
 
+    @staticmethod
+    def _format_api_error_message(status_code: object) -> str:
+        if status_code == 429:
+            return "AI provider rate limit reached. Please wait a few seconds and try again."
+        if status_code in {500, 503, 504}:
+            return "AI provider is temporarily busy. Please try again in a moment."
+        if status_code in {401, 403}:
+            return "AI provider authentication failed. Check GEMINI_API_KEY configuration."
+        if status_code == 404:
+            return "Configured Gemini model was not found. Check GEMINI_MODEL configuration."
+        return f"AI provider returned an API error (status {status_code})."
+
     def analyze(self, prompt: str, system_instruction: str) -> AIAnalysisResult:
-        """Send prompt to Gemini and parse structured JSON into AIAnalysisResult."""
-        try:
-            response = self._client.models.generate_content(
-                model=self._model,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction,
-                    response_mime_type="application/json",
-                    response_schema=AIAnalysisResult,
-                    temperature=0.1,
-                ),
-            )
-        except (TimeoutError, httpx.TimeoutException) as exc:
-            logger.warning("Gemini request timed out.")
-            raise AIProviderTimeoutError("AI analysis request timed out.") from exc
-        except genai_errors.APIError as exc:
-            logger.warning("Gemini API returned an error (status=%s).", getattr(exc, "code", "unknown"))
-            raise AIProviderResponseError("AI provider returned an API error.") from exc
-        except Exception as exc:
-            logger.warning("Unexpected Gemini client failure: %s", type(exc).__name__)
-            raise AIProviderResponseError("Failed to communicate with the AI provider.") from exc
+        """Send prompt to Gemini with transient retry and parse structured JSON into AIAnalysisResult."""
+        max_attempts = len(_RETRY_BACKOFF_SECONDS) + 1
+        response = None
+
+        for attempt in range(max_attempts):
+            try:
+                response = self._client.models.generate_content(
+                    model=self._model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        response_mime_type="application/json",
+                        response_schema=AIAnalysisResult,
+                        temperature=0.1,
+                    ),
+                )
+                break
+            except (TimeoutError, httpx.TimeoutException) as exc:
+                logger.warning("Gemini request timed out.")
+                raise AIProviderTimeoutError("AI analysis request timed out.") from exc
+            except genai_errors.APIError as exc:
+                status_code = getattr(exc, "code", "unknown")
+                logger.warning("Gemini API returned an error (status=%s, attempt=%s/%s).", status_code, attempt + 1, max_attempts)
+                if status_code in _TRANSIENT_API_STATUS_CODES and attempt < len(_RETRY_BACKOFF_SECONDS):
+                    time.sleep(_RETRY_BACKOFF_SECONDS[attempt])
+                    continue
+                raise AIProviderResponseError(self._format_api_error_message(status_code)) from exc
+            except Exception as exc:
+                logger.warning("Unexpected Gemini client failure: %s", type(exc).__name__)
+                raise AIProviderResponseError("Failed to communicate with the AI provider.") from exc
 
         parsed = getattr(response, "parsed", None)
         if isinstance(parsed, AIAnalysisResult):

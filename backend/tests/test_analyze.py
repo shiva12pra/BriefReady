@@ -404,13 +404,29 @@ def test_gemini_provider_failure_handling_and_production_safety(monkeypatch) -> 
         pass
 
     # Simulated APIError (401/404/429)
+    monkeypatch.setattr("app.ai_service.time.sleep", lambda _s: None)
     api_err = genai_errors.APIError(429, {"error": {"message": "Rate limit exceeded"}}, None)
     _mock_generate(side_effect=api_err)
     try:
         provider.analyze("prompt", "system")
         assert False, "Expected AIProviderResponseError for APIError"
-    except AIProviderResponseError:
-        pass
+    except AIProviderResponseError as exc:
+        assert "rate limit" in str(exc).lower()
+
+    # Transient 503 recovers on retry
+    calls = {"count": 0}
+    valid_payload = AIAnalysisResult(project_overview="To be confirmed")
+
+    def _flaky_generate(**kwargs):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise genai_errors.APIError(503, {"error": {"message": "Service unavailable"}}, None)
+        return SimpleNamespace(parsed=valid_payload, text=None)
+
+    monkeypatch.setattr(provider._client.models, "generate_content", _flaky_generate)
+    recovered = provider.analyze("prompt", "system")
+    assert calls["count"] == 2
+    assert recovered.project_overview == "To be confirmed"
 
     # Simulated timeout
     _mock_generate(side_effect=TimeoutError("Request timed out"))
