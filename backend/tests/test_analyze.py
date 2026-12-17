@@ -489,3 +489,212 @@ def test_responsibility_extraction_regression_cases() -> None:
     # E. No unsupported responsibilities introduced (only confirmed items appear)
     assert len(brief_a.responsibilities) == 1
     assert len(brief_c.responsibilities) == 1
+
+
+def test_question_prioritisation_rules_and_edge_cases() -> None:
+    from app.question_prioritizer import prioritise_questions
+    from app.schemas import ClientQuestion
+
+    # Empty & None inputs
+    assert prioritise_questions([]) == []
+    assert prioritise_questions(None) == []
+
+    # Malformed / missing fields handled safely
+    malformed = [
+        None,
+        {"question": "   ", "related_item": "Blank"},
+        {"question": 123, "related_item": "Non-string"},
+        {"question": "What primary color palette and font style do you prefer?"},
+        ClientQuestion(
+            question="Which hosting platform should we use?",
+            priority="low",
+            related_item="Hosting setup",
+        ),
+        ClientQuestion(
+            question="What criteria must be met for final sign-off and acceptance?",
+            priority="low",
+            related_item="Acceptance criteria",
+        ),
+        ClientQuestion(
+            question="Who will provide the written copy and images?",
+            priority="low",
+            related_item="Responsibilities",
+        ),
+        ClientQuestion(
+            question="Which deliverables must be handed off at launch?",
+            priority="low",
+            related_item="Deliverables",
+        ),
+        ClientQuestion(
+            question="What specific pages and features are included in project scope?",
+            priority="low",
+            related_item="Scope",
+        ),
+        # Duplicate question should be deduplicated
+        ClientQuestion(
+            question="What specific pages and features are included in project scope?",
+            priority="high",
+            related_item="Scope",
+        ),
+    ]
+
+    result = prioritise_questions(malformed)
+    assert len(result) == 6
+
+    # Ordered HIGH -> MEDIUM -> LOW
+    priorities = [item.priority for item in result]
+    assert priorities == ["high", "high", "high", "high", "medium", "low"]
+    # Specifically verify each category
+    by_q = {item.question: item for item in result}
+
+    scope_q = by_q["What specific pages and features are included in project scope?"]
+    assert scope_q.priority == "high"
+    assert "Project scope" in scope_q.impact_areas
+    assert scope_q.reason
+
+    deliv_q = by_q["Which deliverables must be handed off at launch?"]
+    assert deliv_q.priority == "high"
+    assert "Deliverables" in deliv_q.impact_areas
+    assert deliv_q.reason
+
+    resp_q = by_q["Who will provide the written copy and images?"]
+    assert resp_q.priority == "high"
+    assert "Responsibilities" in resp_q.impact_areas
+    assert resp_q.reason
+
+    accept_q = by_q["What criteria must be met for final sign-off and acceptance?"]
+    assert accept_q.priority == "high"
+    assert "Acceptance criteria" in accept_q.impact_areas
+    assert accept_q.reason
+
+    cosmetic_q = by_q["What primary color palette and font style do you prefer?"]
+    assert cosmetic_q.priority == "low"
+    assert cosmetic_q.related_item == "General clarification"
+    assert cosmetic_q.reason
+
+    # Deterministic on repeated calls
+    assert prioritise_questions(malformed) == result
+
+    # Implementation detail (hosting) -> medium
+    hosting_only = prioritise_questions(
+        [
+            ClientQuestion(
+                question="Which hosting platform should we use?",
+                priority="high",
+                related_item="Hosting setup",
+            )
+        ]
+    )
+    assert hosting_only[0].priority == "medium"
+    assert hosting_only[0].reason
+
+
+def test_evaluator_metrics_and_edge_cases() -> None:
+    from app.brief_builder import build_draft_brief
+    from app.evaluator import evaluate_benchmark_results, evaluate_single_case
+    from app.schemas import AnalyzeResponse, Deliverable, MissingDecision
+
+    def _make_response(
+        original: str,
+        confirmed: list[ConfirmedRequirement],
+        missing: list[MissingDecision] | None = None,
+        deliverables: list[Deliverable] | None = None,
+    ) -> AnalyzeResponse:
+        analysis = AIAnalysisResult(
+            project_overview="Overview",
+            confirmed_requirements=confirmed,
+            missing_decisions=missing or [],
+            deliverables=deliverables or [],
+        )
+        return AnalyzeResponse(
+            original_request=original,
+            confirmed_requirements=confirmed,
+            unclear_requirements=[],
+            missing_decisions=missing or [],
+            vague_terms=[],
+            deliverables=deliverables or [],
+            client_questions=[],
+            draft_brief=build_draft_brief(analysis),
+            provider="mock",
+        )
+
+    # Empty benchmark dataset
+    empty_agg = evaluate_benchmark_results([])
+    assert empty_agg["dataset_size"] == 0
+    assert empty_agg["classification"]["f1"] == 0.0
+    assert empty_agg["evidence"]["grounding_rate"] == 0.0
+
+    # Case 1: Correct classification + content/responsibility compatibility + grounded evidence
+    req1 = "Build a portfolio website. The client will provide all images."
+    case1 = {
+        "id": "c1",
+        "domain": "Portfolio",
+        "original_request": req1,
+        "expected_confirmed": [
+            {"description": "Portfolio website", "category": "feature", "evidence_quote": "Build a portfolio website."},
+            {"description": "Client will provide all images", "category": "responsibility", "evidence_quote": "The client will provide all images."},
+        ],
+        "expected_missing": ["deadline"],
+    }
+    resp1 = _make_response(
+        req1,
+        confirmed=[
+            ConfirmedRequirement(description="Portfolio website", evidence_quote="Build a portfolio website.", category="feature"),
+            ConfirmedRequirement(description="The client will provide all images", evidence_quote="The client will provide all images.", category="content"),
+        ],
+        missing=[MissingDecision(decision="Exact project deadline", why_it_matters="Timeline", priority="high")],
+    )
+    ev1 = evaluate_single_case(case1, resp1)
+    assert ev1["classification"] == {"tp": 2, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0}
+    assert ev1["evidence"]["grounding_rate"] == 1.0
+    assert ev1["evidence"]["unsupported_requirements_retained"] == 0
+    assert ev1["missing_information"]["precision"] == 1.0
+    assert ev1["missing_information"]["recall"] == 1.0
+
+    # Case 2: Incorrect classification, missing expected requirement, extra unsupported/absent evidence
+    req2 = "Build a landing page."
+    case2 = {
+        "id": "c2",
+        "domain": "Landing",
+        "original_request": req2,
+        "expected_confirmed": [
+            {"description": "Landing page", "category": "feature", "evidence_quote": "Build a landing page."},
+        ],
+        "expected_missing": ["deadline", "acceptance_criteria"],
+    }
+    resp2 = _make_response(
+        req2,
+        confirmed=[
+            # Wrong category ('constraint' instead of 'feature')
+            ConfirmedRequirement(description="Landing page", evidence_quote="Build a landing page.", category="constraint"),
+            # Fabricated evidence absent from original_request -> must NOT count as TP, must increment unsupported_retained
+            ConfirmedRequirement(description="Stripe payment", evidence_quote="Add Stripe payment", category="feature"),
+        ],
+        missing=[],
+    )
+    ev2 = evaluate_single_case(case2, resp2)
+    assert ev2["classification"]["tp"] == 0
+    assert ev2["classification"]["fp"] == 2
+    assert ev2["classification"]["fn"] == 1
+    assert ev2["classification"]["precision"] == 0.0
+    assert ev2["classification"]["recall"] == 0.0
+    assert ev2["evidence"]["unsupported_requirements_retained"] == 1
+    assert ev2["evidence"]["grounding_rate"] == 0.5
+    assert ev2["missing_information"]["recall"] == 0.0
+
+    # Case 3: Empty requirements & empty expected
+    ev3 = evaluate_single_case(
+        {"id": "c3", "domain": "Empty", "original_request": "Hello.", "expected_confirmed": [], "expected_missing": []},
+        _make_response("Hello.", confirmed=[], missing=[]),
+    )
+    assert ev3["classification"]["f1"] == 1.0
+    assert ev3["evidence"]["grounding_rate"] == 1.0
+
+    # Aggregate metrics across c1 and c2
+    agg = evaluate_benchmark_results([ev1, ev2])
+    assert agg["dataset_size"] == 2
+    assert agg["classification"]["tp"] == 2
+    assert agg["classification"]["fp"] == 2
+    assert agg["classification"]["fn"] == 1
+    assert agg["classification"]["precision"] == 0.5
+    assert agg["evidence"]["unsupported_requirements_retained"] == 1

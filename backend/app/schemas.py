@@ -17,6 +17,13 @@ RequirementCategory = Literal[
 
 PriorityLevel = Literal["high", "medium", "low"]
 
+ImpactArea = Literal[
+    "Project scope",
+    "Deliverables",
+    "Responsibilities",
+    "Acceptance criteria",
+]
+
 
 class HealthResponse(BaseModel):
     """Response model for the backend health-check endpoint."""
@@ -93,6 +100,8 @@ class ClientQuestion(BaseModel):
     question: str = Field(..., min_length=1)
     priority: PriorityLevel
     related_item: str = Field(..., min_length=1)
+    reason: str = Field(default="")
+    impact_areas: list[ImpactArea] = Field(default_factory=list)
 
 
 class AIAnalysisResult(BaseModel):

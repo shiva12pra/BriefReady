@@ -1,0 +1,330 @@
+[
+  {
+    "id": "college_website",
+    "domain": "College website",
+    "original_request": "Build a college website with department pages and an admissions form. Launch by 2026-09-01. Client will provide all copy and campus photos. Acceptance criteria: tested on desktop and mobile browsers.",
+    "expected_confirmed": [
+      {
+        "description": "Department pages and admissions form",
+        "category": "feature",
+        "evidence_quote": "Build a college website with department pages and an admissions form."
+      },
+      {
+        "description": "College website deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Build a college website with department pages and an admissions form."
+      },
+      {
+        "description": "Launch by 2026-09-01",
+        "category": "deadline",
+        "evidence_quote": "Launch by 2026-09-01."
+      },
+      {
+        "description": "Client will provide all copy and campus photos",
+        "category": "responsibility",
+        "evidence_quote": "Client will provide all copy and campus photos."
+      },
+      {
+        "description": "Tested on desktop and mobile browsers",
+        "category": "acceptance criteria",
+        "evidence_quote": "Acceptance criteria: tested on desktop and mobile browsers."
+      }
+    ],
+    "expected_unclear": [],
+    "expected_missing": []
+  },
+  {
+    "id": "ecommerce_website",
+    "domain": "E-commerce website",
+    "original_request": "Develop an e-commerce website with payment integration and product search. Launch it ASAP. We will discuss the remaining details later.",
+    "expected_confirmed": [
+      {
+        "description": "E-commerce website with payment integration and product search",
+        "category": "feature",
+        "evidence_quote": "Develop an e-commerce website with payment integration and product search."
+      },
+      {
+        "description": "E-commerce website deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Develop an e-commerce website with payment integration and product search."
+      }
+    ],
+    "expected_unclear": [
+      {
+        "term_or_phrase": "ASAP",
+        "evidence_quote": "ASAP"
+      },
+      {
+        "term_or_phrase": "We will discuss the remaining details later.",
+        "evidence_quote": "We will discuss the remaining details later."
+      }
+    ],
+    "expected_missing": ["deadline", "content_responsibility", "acceptance_criteria"]
+  },
+  {
+    "id": "portfolio_website",
+    "domain": "Portfolio website",
+    "original_request": "Build a portfolio website with Home, About and Contact pages. The client will provide all images and text. Complete delivery by 30 January.",
+    "expected_confirmed": [
+      {
+        "description": "Portfolio website with Home, About and Contact pages",
+        "category": "feature",
+        "evidence_quote": "Build a portfolio website with Home, About and Contact pages."
+      },
+      {
+        "description": "Portfolio website deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Build a portfolio website with Home, About and Contact pages."
+      },
+      {
+        "description": "The client will provide all images and text",
+        "category": "responsibility",
+        "evidence_quote": "The client will provide all images and text."
+      },
+      {
+        "description": "Complete delivery by 30 January",
+        "category": "deadline",
+        "evidence_quote": "Complete delivery by 30 January."
+      }
+    ],
+    "expected_unclear": [],
+    "expected_missing": ["acceptance_criteria"]
+  },
+  {
+    "id": "booking_application",
+    "domain": "Booking application",
+    "original_request": "Build a booking page for our clinic with an appointment form.",
+    "expected_confirmed": [
+      {
+        "description": "Booking page with appointment form",
+        "category": "feature",
+        "evidence_quote": "Build a booking page for our clinic with an appointment form."
+      }
+    ],
+    "expected_unclear": [],
+    "expected_missing": ["deadline", "content_responsibility", "acceptance_criteria"]
+  },
+  {
+    "id": "mobile_application",
+    "domain": "Mobile application",
+    "original_request": "Create a modern mobile app with login and checkout. It needs to be fast.",
+    "expected_confirmed": [
+      {
+        "description": "Mobile app with login and checkout",
+        "category": "feature",
+        "evidence_quote": "Create a modern mobile app with login and checkout."
+      },
+      {
+        "description": "Mobile app deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Create a modern mobile app with login and checkout."
+      }
+    ],
+    "expected_unclear": [
+      {
+        "term_or_phrase": "modern",
+        "evidence_quote": "modern"
+      },
+      {
+        "term_or_phrase": "fast",
+        "evidence_quote": "fast"
+      }
+    ],
+    "expected_missing": ["deadline", "content_responsibility", "acceptance_criteria"]
+  },
+  {
+    "id": "educational_platform",
+    "domain": "Educational platform",
+    "original_request": "Build an educational web app with course pages, login, and search. Budget limit is 5000 USD. Client will provide course content.",
+    "expected_confirmed": [
+      {
+        "description": "Course pages, login, and search",
+        "category": "feature",
+        "evidence_quote": "Build an educational web app with course pages, login, and search."
+      },
+      {
+        "description": "Educational web app deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Build an educational web app with course pages, login, and search."
+      },
+      {
+        "description": "Budget limit is 5000 USD",
+        "category": "constraint",
+        "evidence_quote": "Budget limit is 5000 USD."
+      },
+      {
+        "description": "Client will provide course content",
+        "category": "responsibility",
+        "evidence_quote": "Client will provide course content."
+      }
+    ],
+    "expected_unclear": [],
+    "expected_missing": ["deadline", "acceptance_criteria"]
+  },
+  {
+    "id": "business_website",
+    "domain": "Business website",
+    "original_request": "Create a clean, user-friendly landing page with a contact form for our consulting business.",
+    "expected_confirmed": [
+      {
+        "description": "Landing page with contact form",
+        "category": "feature",
+        "evidence_quote": "Create a clean, user-friendly landing page with a contact form for our consulting business."
+      },
+      {
+        "description": "Landing page deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Create a clean, user-friendly landing page with a contact form for our consulting business."
+      }
+    ],
+    "expected_unclear": [
+      {
+        "term_or_phrase": "clean",
+        "evidence_quote": "clean"
+      },
+      {
+        "term_or_phrase": "user-friendly",
+        "evidence_quote": "user-friendly"
+      }
+    ],
+    "expected_missing": ["deadline", "content_responsibility", "acceptance_criteria"]
+  },
+  {
+    "id": "event_management_system",
+    "domain": "Event management system",
+    "original_request": "Develop an event registration page and schedule page within 6 weeks. Team will handle hosting setup.",
+    "expected_confirmed": [
+      {
+        "description": "Event registration page and schedule page",
+        "category": "feature",
+        "evidence_quote": "Develop an event registration page and schedule page within 6 weeks."
+      },
+      {
+        "description": "Timeline within 6 weeks",
+        "category": "deadline",
+        "evidence_quote": "Develop an event registration page and schedule page within 6 weeks."
+      },
+      {
+        "description": "Team will handle hosting setup",
+        "category": "responsibility",
+        "evidence_quote": "Team will handle hosting setup."
+      }
+    ],
+    "expected_unclear": [],
+    "expected_missing": ["acceptance_criteria"]
+  },
+  {
+    "id": "restaurant_website",
+    "domain": "Restaurant website",
+    "original_request": "Build a modern website quickly for my restaurant.",
+    "expected_confirmed": [
+      {
+        "description": "Website for restaurant",
+        "category": "deliverable",
+        "evidence_quote": "Build a modern website quickly for my restaurant."
+      }
+    ],
+    "expected_unclear": [
+      {
+        "term_or_phrase": "modern",
+        "evidence_quote": "modern"
+      },
+      {
+        "term_or_phrase": "quickly",
+        "evidence_quote": "quickly"
+      }
+    ],
+    "expected_missing": ["deadline", "content_responsibility", "acceptance_criteria"]
+  },
+  {
+    "id": "saas_portal",
+    "domain": "SaaS web application",
+    "original_request": "Build a web app with user login and search page. Must be hosted on AWS. Launch soon.",
+    "expected_confirmed": [
+      {
+        "description": "Web app with user login and search page",
+        "category": "feature",
+        "evidence_quote": "Build a web app with user login and search page."
+      },
+      {
+        "description": "Web app deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Build a web app with user login and search page."
+      },
+      {
+        "description": "Must be hosted on AWS",
+        "category": "constraint",
+        "evidence_quote": "Must be hosted on AWS."
+      }
+    ],
+    "expected_unclear": [
+      {
+        "term_or_phrase": "soon",
+        "evidence_quote": "soon"
+      }
+    ],
+    "expected_missing": ["deadline", "content_responsibility", "acceptance_criteria"]
+  },
+  {
+    "id": "nonprofit_landing_page",
+    "domain": "Nonprofit landing page",
+    "original_request": "Create a landing page with a photo gallery and contact form by 2026-07-15. Client will provide all photos and text. Acceptance criteria: passes mobile and desktop browser checks.",
+    "expected_confirmed": [
+      {
+        "description": "Landing page with photo gallery and contact form",
+        "category": "feature",
+        "evidence_quote": "Create a landing page with a photo gallery and contact form by 2026-07-15."
+      },
+      {
+        "description": "Landing page deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Create a landing page with a photo gallery and contact form by 2026-07-15."
+      },
+      {
+        "description": "Deadline 2026-07-15",
+        "category": "deadline",
+        "evidence_quote": "Create a landing page with a photo gallery and contact form by 2026-07-15."
+      },
+      {
+        "description": "Client will provide all photos and text",
+        "category": "responsibility",
+        "evidence_quote": "Client will provide all photos and text."
+      },
+      {
+        "description": "Passes mobile and desktop browser checks",
+        "category": "acceptance criteria",
+        "evidence_quote": "Acceptance criteria: passes mobile and desktop browser checks."
+      }
+    ],
+    "expected_unclear": [],
+    "expected_missing": []
+  },
+  {
+    "id": "fitness_studio",
+    "domain": "Fitness studio website",
+    "original_request": "Build a mobile-friendly website with a class booking form and gallery. Launch ASAP.",
+    "expected_confirmed": [
+      {
+        "description": "Website with class booking form and gallery",
+        "category": "feature",
+        "evidence_quote": "Build a mobile-friendly website with a class booking form and gallery."
+      },
+      {
+        "description": "Website deliverable",
+        "category": "deliverable",
+        "evidence_quote": "Build a mobile-friendly website with a class booking form and gallery."
+      }
+    ],
+    "expected_unclear": [
+      {
+        "term_or_phrase": "mobile-friendly",
+        "evidence_quote": "mobile-friendly"
+      },
+      {
+        "term_or_phrase": "ASAP",
+        "evidence_quote": "ASAP"
+      }
+    ],
+    "expected_missing": ["deadline", "content_responsibility", "acceptance_criteria"]
+  }
+]

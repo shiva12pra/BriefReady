@@ -1,0 +1,439 @@
+{
+  "timestamp": "2026-12-17T08:25:37Z",
+  "provider": "mock",
+  "model": "mock-deterministic",
+  "methodology": "Deterministic micro-averaged precision, recall, and F1 against a manually labelled 12-case benchmark dataset. Confirmed requirements require category compatibility and verbatim/token-overlap match; evidence grounding checks every quote against the original request; missing information is mapped into canonical deadline, content/responsibility, and acceptance-criteria buckets.",
+  "aggregate_metrics": {
+    "dataset_size": 12,
+    "classification": {
+      "precision": 1.0,
+      "recall": 0.7353,
+      "f1": 0.8475,
+      "tp": 25,
+      "fp": 0,
+      "fn": 9
+    },
+    "evidence": {
+      "total_quotes": 56,
+      "grounded_quotes": 56,
+      "grounding_rate": 1.0,
+      "unsupported_requirements_retained": 0
+    },
+    "missing_information": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 25,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "per_case_results": [
+    {
+      "id": "college_website",
+      "domain": "College website",
+      "classification": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889
+      },
+      "evidence": {
+        "total_quotes": 5,
+        "grounded_quotes": 5,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "ecommerce_website",
+      "domain": "E-commerce website",
+      "classification": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "evidence": {
+        "total_quotes": 5,
+        "grounded_quotes": 5,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "predicted": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "portfolio_website",
+      "domain": "Portfolio website",
+      "classification": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571
+      },
+      "evidence": {
+        "total_quotes": 4,
+        "grounded_quotes": 4,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria"
+        ],
+        "predicted": [
+          "acceptance_criteria"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "booking_application",
+      "domain": "Booking application",
+      "classification": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "evidence": {
+        "total_quotes": 1,
+        "grounded_quotes": 1,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "predicted": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "mobile_application",
+      "domain": "Mobile application",
+      "classification": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "evidence": {
+        "total_quotes": 6,
+        "grounded_quotes": 6,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "predicted": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "educational_platform",
+      "domain": "Educational platform",
+      "classification": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571
+      },
+      "evidence": {
+        "total_quotes": 4,
+        "grounded_quotes": 4,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria",
+          "deadline"
+        ],
+        "predicted": [
+          "acceptance_criteria",
+          "deadline"
+        ],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "business_website",
+      "domain": "Business website",
+      "classification": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "evidence": {
+        "total_quotes": 6,
+        "grounded_quotes": 6,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "predicted": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "event_management_system",
+      "domain": "Event management system",
+      "classification": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "evidence": {
+        "total_quotes": 3,
+        "grounded_quotes": 3,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria"
+        ],
+        "predicted": [
+          "acceptance_criteria"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "restaurant_website",
+      "domain": "Restaurant website",
+      "classification": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "evidence": {
+        "total_quotes": 6,
+        "grounded_quotes": 6,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "predicted": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "saas_portal",
+      "domain": "SaaS web application",
+      "classification": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8
+      },
+      "evidence": {
+        "total_quotes": 5,
+        "grounded_quotes": 5,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "predicted": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "nonprofit_landing_page",
+      "domain": "Nonprofit landing page",
+      "classification": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889
+      },
+      "evidence": {
+        "total_quotes": 5,
+        "grounded_quotes": 5,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    {
+      "id": "fitness_studio",
+      "domain": "Fitness studio website",
+      "classification": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "evidence": {
+        "total_quotes": 6,
+        "grounded_quotes": 6,
+        "grounding_rate": 1.0,
+        "unsupported_requirements_retained": 0
+      },
+      "missing_information": {
+        "expected": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "predicted": [
+          "acceptance_criteria",
+          "content_responsibility",
+          "deadline"
+        ],
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  ]
+}

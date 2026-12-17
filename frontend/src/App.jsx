@@ -2,8 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AnalysisResults from "./components/AnalysisResults.jsx";
 import ConnectionStatus from "./components/ConnectionStatus.jsx";
 import DraftBriefEditor from "./components/DraftBriefEditor.jsx";
+import EvaluationSummary from "./components/EvaluationSummary.jsx";
 import RequestInput from "./components/RequestInput.jsx";
-import { analyzeRequest, checkBackendHealth } from "./services/api.js";
+import {
+  analyzeRequest,
+  checkBackendHealth,
+  fetchEvaluationSummary,
+} from "./services/api.js";
 
 function cloneDraftBrief(brief) {
   return {
@@ -31,6 +36,10 @@ export default function App() {
   const [deliverables, setDeliverables] = useState([]);
   const [editableBrief, setEditableBrief] = useState(null);
 
+  const [evaluationReport, setEvaluationReport] = useState(null);
+  const [evaluationLoading, setEvaluationLoading] = useState(true);
+  const [evaluationError, setEvaluationError] = useState(null);
+
   const analyzeAbortRef = useRef(null);
 
   const verifyConnection = useCallback(async (signal) => {
@@ -54,6 +63,20 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController();
     verifyConnection(controller.signal);
+
+    fetchEvaluationSummary(controller.signal)
+      .then((data) => {
+        setEvaluationReport(data);
+        setEvaluationError(null);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setEvaluationError(err.message || "Unable to load benchmark evaluation.");
+      })
+      .finally(() => {
+        setEvaluationLoading(false);
+      });
+
     return () => {
       controller.abort();
       analyzeAbortRef.current?.abort();
@@ -176,6 +199,12 @@ export default function App() {
             </div>
           </div>
         )}
+
+        <EvaluationSummary
+          evaluation={evaluationReport}
+          error={evaluationError}
+          isLoading={evaluationLoading}
+        />
       </main>
     </div>
   );

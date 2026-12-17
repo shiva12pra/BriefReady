@@ -16,6 +16,7 @@ from pydantic import ValidationError
 
 from app.brief_builder import build_draft_brief
 from app.prompts import SYSTEM_INSTRUCTION, build_analysis_prompt, build_repair_prompt
+from app.question_prioritizer import prioritise_questions
 from app.schemas import (
     AIAnalysisResult,
     AnalyzeResponse,
@@ -390,6 +391,7 @@ def analyze_project_request(
             raise EvidenceValidationError(validation_errors)
 
     draft_brief = build_draft_brief(analysis)
+    prioritised_questions = prioritise_questions(analysis.client_questions)
 
     return AnalyzeResponse(
         original_request=original_request,
@@ -398,7 +400,7 @@ def analyze_project_request(
         missing_decisions=analysis.missing_decisions,
         vague_terms=analysis.vague_terms,
         deliverables=analysis.deliverables,
-        client_questions=analysis.client_questions,
+        client_questions=prioritised_questions,
         draft_brief=draft_brief,
         provider=active_provider.name,
     )
