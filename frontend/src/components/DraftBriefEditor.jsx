@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { copyToClipboard } from "../utils/clipboard.js";
+import {
+  downloadBriefPdf,
+  synchronizeDeliverables,
+} from "../utils/pdfExport.js";
 
 const BRIEF_LIST_SECTIONS = [
   { key: "confirmed_scope", label: "Confirmed Scope" },
@@ -37,8 +41,25 @@ function formatBriefAsText(brief) {
   return lines.join("\n");
 }
 
-export default function DraftBriefEditor({ brief, onChange, onReset }) {
+export default function DraftBriefEditor({
+  brief,
+  onChange,
+  onReset,
+  analysisResult,
+  deliverables = [],
+  evaluationReport = null,
+}) {
   const [copied, setCopied] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState(null);
+
+  const syncedDeliverables = synchronizeDeliverables(
+    brief.deliverables,
+    deliverables
+  );
+  const completedDeliverablesCount = syncedDeliverables.filter(
+    (d) => d.completed
+  ).length;
 
   const handleOverviewChange = (value) => {
     onChange({
@@ -63,6 +84,26 @@ export default function DraftBriefEditor({ brief, onChange, onReset }) {
     }
   };
 
+  const handleDownloadPdf = async () => {
+    if (isExportingPdf) return;
+    setIsExportingPdf(true);
+    setPdfError(null);
+
+    try {
+      await Promise.resolve();
+      downloadBriefPdf({
+        analysisResult,
+        editableBrief: brief,
+        deliverables,
+        evaluationReport,
+      });
+    } catch (err) {
+      setPdfError(err?.message || "Failed to generate PDF report.");
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
   return (
     <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
@@ -76,23 +117,49 @@ export default function DraftBriefEditor({ brief, onChange, onReset }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onReset}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+            disabled={isExportingPdf}
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Reset
           </button>
           <button
             type="button"
             onClick={handleCopyBrief}
-            className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+            disabled={isExportingPdf}
+            className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {copied ? "Copied Brief!" : "Copy Brief"}
           </button>
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={isExportingPdf || !analysisResult}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            {isExportingPdf && (
+              <span
+                aria-hidden="true"
+                className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"
+              />
+            )}
+            {isExportingPdf ? "Generating PDF..." : "Download PDF"}
+          </button>
         </div>
       </div>
+
+      {pdfError && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+        >
+          <strong className="font-semibold">PDF export failed: </strong>
+          {pdfError}
+        </div>
+      )}
 
       <div className="space-y-4">
         <div>
@@ -118,12 +185,21 @@ export default function DraftBriefEditor({ brief, onChange, onReset }) {
 
           return (
             <div key={section.key}>
-              <label
-                htmlFor={`brief-${section.key}`}
-                className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-700 uppercase"
-              >
-                {section.label}
-              </label>
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor={`brief-${section.key}`}
+                  className="block text-xs font-semibold tracking-wide text-slate-700 uppercase"
+                >
+                  {section.label}
+                </label>
+                {section.key === "deliverables" &&
+                  syncedDeliverables.length > 0 && (
+                    <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                      Checklist synced: {completedDeliverablesCount} /{" "}
+                      {syncedDeliverables.length} completed
+                    </span>
+                  )}
+              </div>
               <textarea
                 id={`brief-${section.key}`}
                 rows={rowCount}

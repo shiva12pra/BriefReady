@@ -195,6 +195,9 @@ export default function App() {
                 brief={editableBrief}
                 onChange={setEditableBrief}
                 onReset={handleResetBrief}
+                analysisResult={analysisResult}
+                deliverables={deliverables}
+                evaluationReport={evaluationReport}
               />
             </div>
           </div>
