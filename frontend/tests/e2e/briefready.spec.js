@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const REQUEST_A =
@@ -78,6 +79,9 @@ test.describe("BriefReady Browser E2E", () => {
       hasText: "G. Client Questions",
     });
     await expect(questionsSection).toContainText("What criteria must be met");
+    await expect(questionsSection).toContainText("Why this priority:");
+    await expect(questionsSection).toContainText("Impact:");
+    await expect(questionsSection).toContainText("Acceptance criteria");
     await page.getByRole("button", { name: "Copy All Questions" }).click();
     await expect(
       page.getByRole("button", { name: "Copied All Questions!" })
@@ -93,6 +97,7 @@ test.describe("BriefReady Browser E2E", () => {
     await expect(overviewInput).toHaveValue(
       "Portfolio website with 3 core pages (verified edit)."
     );
+    await expect(page.getByText("Checklist synced: 1 / 1 completed")).toBeVisible();
 
     await page.getByRole("button", { name: "Copy Brief" }).click();
     await expect(
@@ -104,6 +109,28 @@ test.describe("BriefReady Browser E2E", () => {
     );
     expect(copiedBrief).toContain("## Deadline and Timeline");
     expect(copiedBrief).toContain("Complete delivery by 30 January.");
+
+    // 6b. Download PDF & verify actual generated PDF file and content
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download PDF" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(
+      /^briefready-project-brief-\d{4}-\d{2}-\d{2}\.pdf$/
+    );
+    const pdfPath = `${SCREENSHOT_DIR}/exported-brief-test.pdf`;
+    await download.saveAs(pdfPath);
+    const pdfBytes = fs.readFileSync(pdfPath);
+    expect(pdfBytes.length).toBeGreaterThan(1000);
+    const pdfText = pdfBytes
+      .toString("latin1")
+      .replace(/\\\(/g, "(")
+      .replace(/\\\)/g, ")");
+    expect(pdfText.startsWith("%PDF-")).toBe(true);
+    expect(pdfText).toContain("Portfolio website with 3 core pages (verified edit).");
+    expect(pdfText).toContain("[x] COMPLETED");
+    expect(pdfText).toContain("What criteria must be met");
+    expect(pdfText).toContain("Impact areas:");
+    expect(pdfText).toContain("Dataset Size: 12 cases");
 
     // 7. Submit Request B (vague words: modern, quickly)
     await textarea.fill(REQUEST_B);
@@ -223,6 +250,7 @@ test.describe("BriefReady Browser E2E", () => {
         "Analyse Request",
         "Copy All Questions",
         "Copy Brief",
+        "Download PDF",
       ]) {
         const btn = page.getByRole("button", { name: btnName });
         await expect(btn).toBeVisible();
@@ -237,5 +265,25 @@ test.describe("BriefReady Browser E2E", () => {
         fullPage: false,
       });
     }
+  });
+
+  test("benchmark evaluation summary renders measured metrics separately", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const evalSection = page.getByRole("region", {
+      name: "Benchmark Evaluation Summary",
+    });
+    await expect(evalSection).toBeVisible();
+    await expect(evalSection).toContainText("System Benchmark Evaluation");
+
+    await page.getByRole("button", { name: "View Benchmark Metrics" }).click();
+    await expect(evalSection).toContainText("Dataset Size:");
+    await expect(evalSection).toContainText("12 cases");
+    await expect(evalSection).toContainText("Classification (P / R / F1)");
+    await expect(evalSection).toContainText("Evidence Grounding");
+    await expect(evalSection).toContainText("Unsupported Retained");
+    await expect(evalSection).toContainText("Missing Info Detection");
+    await expect(evalSection).toContainText("How metrics are calculated:");
   });
 });

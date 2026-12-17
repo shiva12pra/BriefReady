@@ -70,3 +70,30 @@ export async function analyzeRequest(originalRequest, signal) {
 
   return payload;
 }
+
+export async function fetchEvaluationSummary(signal) {
+  const response = await fetch(`${API_BASE_URL}/api/evaluation/latest`, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+    },
+    signal,
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(extractErrorMessage(payload, response.status));
+  }
+
+  return payload;
+}

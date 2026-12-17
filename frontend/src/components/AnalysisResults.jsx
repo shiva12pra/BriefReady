@@ -305,7 +305,7 @@ export default function AnalysisResults({
                 className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <PriorityBadge priority={item.priority} />
                       <span className="text-xs text-slate-500">
@@ -315,6 +315,30 @@ export default function AnalysisResults({
                     <p className="text-sm font-medium text-slate-900">
                       {item.question}
                     </p>
+                    {item.reason && (
+                      <p className="text-xs text-slate-600">
+                        <span className="font-semibold text-slate-700">
+                          Why this priority:{" "}
+                        </span>
+                        {item.reason}
+                      </p>
+                    )}
+                    {Array.isArray(item.impact_areas) &&
+                      item.impact_areas.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                          <span className="text-[11px] font-semibold text-slate-500 uppercase">
+                            Impact:
+                          </span>
+                          {item.impact_areas.map((area) => (
+                            <span
+                              key={area}
+                              className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-800"
+                            >
+                              {area}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                   </div>
 
                   <button
